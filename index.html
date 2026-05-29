@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Pediatrik tübüler fonksiyon hesap aracı — FE, TmP/GFR, UAG, Schwartz">
+<title>Tübül · Cep</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c232c;
+    --border: #2a3038;
+    --border-strong: #3a424c;
+    --text: #e6edf3;
+    --text-mute: #8b949e;
+    --text-dim: #6e7681;
+    --accent: #7ee2c1;
+    --accent-dim: #4d9b86;
+    --warn: #d4a574;
+    --crit: #e06c75;
+    --info: #79c0ff;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 16px 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand-mark {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-mark::before {
+    content: '▍';
+    margin-right: 6px;
+    color: var(--accent);
+  }
+
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ---------- MAIN ---------- */
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.18s ease-out; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* card */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    gap: 12px;
+  }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .card-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-mute);
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+
+  .formula {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 12px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* form grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  @media (max-width: 480px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field-full { grid-column: 1 / -1; }
+
+  label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.03em;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .unit {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="number"]:focus,
+  input[type="text"]:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--accent-dim);
+    background: var(--bg-elev-2);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  /* result */
+  .result {
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .result-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 12px;
+  }
+
+  .result-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-mute);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .result-value.warn { color: var(--warn); }
+  .result-value.crit { color: var(--crit); }
+  .result-value.mute { color: var(--text-mute); font-size: 16px; }
+
+  .result-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  /* interpretation */
+  .interp {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent-dim);
+    background: var(--bg-elev-2);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .interp.warn { border-left-color: var(--warn); }
+  .interp.crit { border-left-color: var(--crit); }
+  .interp.info { border-left-color: var(--info); }
+
+  .interp-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .interp.warn .interp-tag { color: var(--warn); }
+  .interp.crit .interp-tag { color: var(--crit); }
+  .interp.info .interp-tag { color: var(--info); }
+
+  .interp-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* ref table */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .ref-table th,
+  .ref-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ref-table th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ref-table td:first-child {
+    font-family: var(--mono);
+    color: var(--text-mute);
+  }
+
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  /* tuzak list */
+  .tuzak-list { list-style: none; }
+  .tuzak {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tuzak:last-child { border-bottom: none; }
+
+  .tuzak-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--warn);
+    margin-bottom: 4px;
+  }
+
+  .tuzak-body {
+    font-size: 13px;
+    color: var(--text-mute);
+    line-height: 1.55;
+  }
+
+  /* footer */
+  .foot {
+    text-align: center;
+    padding: 24px 16px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .foot a {
+    color: var(--accent-dim);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--accent-dim);
+  }
+
+  /* helper note */
+  .hint {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* segmented */
+  .seg {
+    display: flex;
+    gap: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+
+  .seg-btn {
+    background: none;
+    border: none;
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 1;
+    min-width: max-content;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-elev-2);
+    color: var(--accent);
+  }
+
+  /* notice block (TTKG) */
+  .notice {
+    padding: 10px 12px;
+    background: rgba(212, 165, 116, 0.08);
+    border: 1px solid rgba(212, 165, 116, 0.25);
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--warn);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .notice strong { color: var(--text); font-weight: 600; }
+
+  /* reset/sıfırla button */
+  .btn-reset {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-mute);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-reset:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* number input — remove arrows */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* footnote / reference */
+  .ref-cite {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">tübül · cep</span>
+      <span class="brand-sub">v0.1 / pediatri</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="fe">FE</button>
+      <button class="tab" data-tab="phos">TmP/GFR</button>
+      <button class="tab" data-tab="gfr">Schwartz</button>
+      <button class="tab" data-tab="uag">UAG</button>
+      <button class="tab" data-tab="ttkg">TTKG</button>
+      <button class="tab" data-tab="spot">Spot Oran</button>
+      <button class="tab" data-tab="ref">Referans</button>
+      <button class="tab" data-tab="tuzak">Tuzaklar</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== FE ========== -->
+  <section class="panel active" id="panel-fe">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Fraksiyonel Atılım (FE)</div>
+        <span class="card-tag">Genel</span>
+      </div>
+      <p class="card-desc">"Süzülen X'in yüzde kaçı idrara çıkıyor." Plazma kreatinini paydaya koymak GFR'yi normalize eder.</p>
+      <div class="formula">FE<sub>X</sub> = (U<sub>X</sub> × P<sub>Cre</sub>) / (P<sub>X</sub> × U<sub>Cre</sub>) × 100</div>
+
+      <div class="seg" id="fe-seg">
+        <button class="seg-btn active" data-analyte="Na">Na</button>
+        <button class="seg-btn" data-analyte="Urea">Üre</button>
+        <button class="seg-btn" data-analyte="K">K</button>
+        <button class="seg-btn" data-analyte="Mg">Mg</button>
+        <button class="seg-btn" data-analyte="P">P</button>
+        <button class="seg-btn" data-analyte="Ca">Ca</button>
+        <button class="seg-btn" data-analyte="UA">UA</button>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Serum <span id="fe-x-name">Na</span> <span class="unit" id="fe-x-unit">mEq/L</span></label>
+          <input type="number" step="any" id="fe-px" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>İdrar <span id="fe-x-name-2">Na</span> <span class="unit" id="fe-x-unit-2">mEq/L</span></label>
+          <input type="number" step="any" id="fe-ux" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Serum Cre <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="fe-pcr" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>İdrar Cre <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="fe-ucr" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="hint" id="fe-hint">Serum ve idrar Na/K aynı birimde (mEq/L) olmalı. Mg ve Ca için mg/dL kullan. Birim sadeleşir, oran kalır.</div>
+
+      <div class="result" id="fe-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">FE<span id="fe-out-name">Na</span></span>
+          <span class="result-value" id="fe-out">—</span>
+          <span class="result-sub">%</span>
+        </div>
+        <div class="interp" id="fe-interp">
+          <div class="interp-tag" id="fe-interp-tag">—</div>
+          <div class="interp-text" id="fe-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetFE()">Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Eşikler</div>
+        <span class="card-tag">FE Yorum</span>
+      </div>
+      <table class="ref-table">
+        <thead><tr><th>Parametre</th><th>Eşik / Yorum</th></tr></thead>
+        <tbody>
+          <tr><td>FeNa</td><td>&lt;%1 prerenal · &gt;%2 renal · YD &lt;%2.5 · diüretik altında güvenilmez</td></tr>
+          <tr><td>FeUrea</td><td>&lt;%35 prerenal · &gt;%50 renal · diüretik altında geçerli</td></tr>
+          <tr><td>FeK</td><td>HipoK'de: &lt;%2.5 ekstrarenal · &gt;%6.5 renal</td></tr>
+          <tr><td>FeMg</td><td>&lt;%2 normal · &gt;%4 hipoMg'de renal kayıp (2× katsayı uygulandı)</td></tr>
+          <tr><td>FeP</td><td>%5–20 normal · &gt;%20 Fankoni / XLH / HPT</td></tr>
+          <tr><td>FeCa</td><td>&lt;%2 normal · &lt;%1 + hiperCa = FHH tuzağı</td></tr>
+          <tr><td>FeUA</td><td>Çocuk %10–30 · erişkin %5–10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== TmP/GFR ========== -->
+  <section class="panel" id="panel-phos">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">TRP & TmP/GFR</div>
+        <span class="card-tag">Fosfat</span>
+      </div>
+      <p class="card-desc">Fosfat geri emiliminin altın standardı. XLH tanısının kalbi. TRP &gt; 0.86 ise düz çarpım; ≤ 0.86 ise Bijvoet düzeltmesi devreye girer.</p>
+      <div class="formula">TRP = 1 − FeP  |  TmP/GFR = (TRP &gt; 0.86) ? TRP × P<sub>P</sub> : [0.3·TRP / (1−0.8·TRP)] × P<sub>P</sub></div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Serum P <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="ph-pp" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>İdrar P <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="ph-up" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Serum Cre <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="ph-pcr" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>İdrar Cre <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="ph-ucr" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>Yaş grubu <span class="unit">(yorumlama)</span></label>
+        <select id="ph-age">
+          <option value="bebek">Bebek (0–1 yaş)</option>
+          <option value="cocuk" selected>Çocuk (1–18 yaş)</option>
+          <option value="erisk">Erişkin</option>
+        </select>
+      </div>
+
+      <div class="result" id="ph-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">FeP</span>
+          <span class="result-value mute" id="ph-fep">—</span>
+          <span class="result-sub">%</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">TRP</span>
+          <span class="result-value" id="ph-trp">—</span>
+          <span class="result-sub">/1.0</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">TmP/GFR</span>
+          <span class="result-value" id="ph-tmp">—</span>
+          <span class="result-sub">mg/dL</span>
+        </div>
+        <div class="interp" id="ph-interp">
+          <div class="interp-tag" id="ph-interp-tag">—</div>
+          <div class="interp-text" id="ph-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetPhos()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">Bijvoet OLM, 1969 / Walton & Bijvoet two-formula method. Normal TRP &gt; %85. TmP/GFR referans: bebek 4.5–8 · çocuk 3.5–6 · erişkin 2.5–4.2 mg/dL.</div>
+    </div>
+  </section>
+
+  <!-- ========== Schwartz ========== -->
+  <section class="panel" id="panel-gfr">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Schwartz eGFR</div>
+        <span class="card-tag">Bedside 2009</span>
+      </div>
+      <p class="card-desc">Pediatride bedside tahmini GFR. Yenidoğan ve &lt;1 yaşta geçerliliği zayıftır — körfez yaşlarında dikkat.</p>
+      <div class="formula">eGFR = 0.413 × boy(cm) / Cre(mg/dL)</div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Boy <span class="unit">cm</span></label>
+          <input type="number" step="any" id="gfr-h" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Serum Cre <span class="unit">mg/dL</span></label>
+          <input type="number" step="any" id="gfr-cr" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="result" id="gfr-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">eGFR</span>
+          <span class="result-value" id="gfr-out">—</span>
+          <span class="result-sub">mL/dk/1.73 m²</span>
+        </div>
+        <div class="interp" id="gfr-interp">
+          <div class="interp-tag" id="gfr-interp-tag">—</div>
+          <div class="interp-text" id="gfr-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetGFR()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">Schwartz GJ et al. JASN 2009;20:629. Yapay ve enzimatik kreatinin metodlarına göre kalibre edilmiş katsayı. KDIGO evrelemesi referans olarak verilir.</div>
+    </div>
+  </section>
+
+  <!-- ========== UAG ========== -->
+  <section class="panel" id="panel-uag">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">İdrar Anyon Açığı (UAG)</div>
+        <span class="card-tag">NH₄⁺ Atılımı</span>
+      </div>
+      <p class="card-desc">Non-AG metabolik asidozda distal RTA ile ishal ayrımı. Negatif = NH₄⁺ atılımı iyi → renal dışı kayıp. Pozitif + asidoz = distal RTA.</p>
+      <div class="formula">UAG = (U<sub>Na</sub> + U<sub>K</sub>) − U<sub>Cl</sub></div>
+
+      <div class="grid grid-3">
+        <div class="field">
+          <label>U Na <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="uag-na" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>U K <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="uag-k" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>U Cl <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="uag-cl" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="result" id="uag-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">UAG</span>
+          <span class="result-value" id="uag-out">—</span>
+          <span class="result-sub">mEq/L</span>
+        </div>
+        <div class="interp" id="uag-interp">
+          <div class="interp-tag" id="uag-interp-tag">—</div>
+          <div class="interp-text" id="uag-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetUAG()">Sıfırla</button>
+      </div>
+
+      <div class="ref-cite">İdrar pH eş zamanlı yorumla. Distal RTA'da UAG pozitif + idrar pH &gt; 5.5. Volüm deplesyonu varsa U_Na &lt; 25 olduğunda UAG yorumu zayıflar.</div>
+    </div>
+  </section>
+
+  <!-- ========== TTKG ========== -->
+  <section class="panel" id="panel-ttkg">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">TTKG</div>
+        <span class="card-tag">Geri Çekildi</span>
+      </div>
+
+      <div class="notice">
+        <strong>Uyarı.</strong> Kortikal kollektör tübülün K dengesini değerlendiren bu indeks, Halperin'in kendi grubu tarafından 2011'de geri çekildi (medüller üre yeniden döngüsü varsayımı geçersiz). Yazılı sınavda hâlâ sorulduğu için burada. Klinikte FeK + renin/aldosteron daha güvenilir.
+      </div>
+
+      <div class="formula">TTKG = (U<sub>K</sub> × P<sub>osm</sub>) / (U<sub>osm</sub> × P<sub>K</sub>)</div>
+
+      <div class="grid">
+        <div class="field">
+          <label>U K <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="ttkg-uk" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>P K <span class="unit">mEq/L</span></label>
+          <input type="number" step="any" id="ttkg-pk" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>U osm <span class="unit">mOsm/kg</span></label>
+          <input type="number" step="any" id="ttkg-uosm" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>P osm <span class="unit">mOsm/kg</span></label>
+          <input type="number" step="any" id="ttkg-posm" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="hint">Geçerlilik şartı: U<sub>osm</sub> &gt; P<sub>osm</sub> ve U<sub>Na</sub> &gt; 25 mEq/L.</div>
+
+      <div class="result" id="ttkg-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">TTKG</span>
+          <span class="result-value" id="ttkg-out">—</span>
+        </div>
+        <div class="interp" id="ttkg-interp">
+          <div class="interp-tag" id="ttkg-interp-tag">—</div>
+          <div class="interp-text" id="ttkg-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetTTKG()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SPOT ORAN ========== -->
+  <section class="panel" id="panel-spot">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Spot İdrar Oranları</div>
+        <span class="card-tag">Yaşa Göre</span>
+      </div>
+      <p class="card-desc">Sabah 2. idrar tercih edilir. Eşikler yaşa göre değişir — bebeğin "normali" büyük çocukta patolojidir.</p>
+
+      <div class="grid">
+        <div class="field">
+          <label>Oran tipi</label>
+          <select id="spot-type">
+            <option value="prot">Protein / Cre (mg/mg)</option>
+            <option value="alb">Albümin / Cre (mg/g)</option>
+            <option value="ca">Ca / Cre (mg/mg)</option>
+            <option value="ua">UA / Cre (mg/mg)</option>
+            <option value="mg">Mg / Cre (mg/mg)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Yaş</label>
+          <select id="spot-age">
+            <option value="0">&lt; 6 ay</option>
+            <option value="6">6–12 ay</option>
+            <option value="12">1–3 yaş</option>
+            <option value="36">3–5 yaş</option>
+            <option value="60">5–7 yaş</option>
+            <option value="84" selected>&gt; 7 yaş</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field field-full" style="margin-bottom:14px;">
+        <label>Ölçülen oran</label>
+        <input type="number" step="any" id="spot-val" inputmode="decimal">
+      </div>
+
+      <div class="result" id="spot-result" style="display:none;">
+        <div class="result-row">
+          <span class="result-label">Eşik</span>
+          <span class="result-value mute" id="spot-ref">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Yorum</span>
+          <span class="result-value" id="spot-out">—</span>
+        </div>
+        <div class="interp" id="spot-interp">
+          <div class="interp-tag" id="spot-interp-tag">—</div>
+          <div class="interp-text" id="spot-interp-text">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="btn-reset" onclick="resetSpot()">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== REFERANS ========== -->
+  <section class="panel" id="panel-ref">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">24 Saatlik İdrar</div>
+        <span class="card-tag">Pediatri</span>
+      </div>
+      <table class="ref-table">
+        <thead><tr><th>Parametre</th><th>Eşik</th></tr></thead>
+        <tbody>
+          <tr><td>Protein</td><td>&lt;4 mg/m²/sa normal · 4–40 anlamlı · &gt;40 nefrotik</td></tr>
+          <tr><td>Kalsiyum</td><td>&lt;4 mg/kg/gün</td></tr>
+          <tr><td>Ürik asit</td><td>&lt;815 mg/1.73 m²/gün</td></tr>
+          <tr><td>Oksalat</td><td>&lt;45 mg/1.73 m²/gün (~0.5 mmol)</td></tr>
+          <tr><td>Sitrat</td><td>&gt;310 mg/1.73 m²/gün · hipositratüri → taş riski</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">β2-Mikroglobülin & LMW Proteinüri</div>
+        <span class="card-tag">Erken Hasar</span>
+      </div>
+      <p class="card-desc">~12 kDa. Glomerülden serbest süzülür, proksimal tübülde &gt;%99'u megalin-kübilin ile geri emilir. Tübül hasarlanırsa idrara kaçar.</p>
+      <p class="card-desc"><strong style="color:var(--text);">Erken hasar göstergesi.</strong> Kreatinin yükselmeden, FE'ler bozulmadan proksimal hasarı yakalar. İfosfamid, sisplatin, tenofovir, kalsinörin inhibitörü altındaki çocuklarda subklinik dönemi gösterir.</p>
+      <div class="interp warn">
+        <div class="interp-tag">Tuzak</div>
+        <div class="interp-text">β2M asidik idrarda (pH &lt; 6) parçalanır → yalancı negatif. Bu durumda α1-mikroglobülin veya RBP tercih et (asidik idrarda stabil).</div>
+      </div>
+      <div class="ref-cite" style="margin-top:12px;">Serum β2M ≠ idrar β2M. Serum → lenfoma yükü + GFR. İdrar → tübüler hasar. NGAL ise akut tübüler hasar (AKI) belirteci — farklı amaç.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">İlaç → Tübül Hasarı</div>
+        <span class="card-tag">Hatırlatma</span>
+      </div>
+      <table class="ref-table">
+        <thead><tr><th>İlaç</th><th>Hasar Profili</th></tr></thead>
+        <tbody>
+          <tr><td>İfosfamid</td><td>Klasik Fankoni: hipoP + hipoK + glukozüri + aminoasidüri + asidoz · kümülatif, kalıcı</td></tr>
+          <tr><td>Sisplatin</td><td>Ağırlıklı Mg kaybı · aylarca replasman</td></tr>
+          <tr><td>Karboplatin</td><td>Hafif Mg kaybı</td></tr>
+          <tr><td>CsA / Tac</td><td>HipoMg (TRPM6↓), hiperkalemik tip 4 distal RTA · KİT'te rutin</td></tr>
+          <tr><td>Aminoglikozid</td><td>Proksimal: hipoMg + hipoK + hipoCa</td></tr>
+          <tr><td>Amfoterisin B</td><td>Distal RTA, hipoK, hipoMg, poliüri</td></tr>
+          <tr><td>Foskarnet / Tenofovir</td><td>Fankoni benzeri tablo</td></tr>
+          <tr><td>HD-MTX</td><td>Genelde AKI · tübül tutulumu da olabilir</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== TUZAKLAR ========== -->
+  <section class="panel" id="panel-tuzak">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Sıkça Unutulan Tuzaklar</div>
+        <span class="card-tag">Refleks</span>
+      </div>
+      <ul class="tuzak-list">
+        <li class="tuzak">
+          <div class="tuzak-title">FeMg'de 2× katsayısı</div>
+          <div class="tuzak-body">Mg'nin %30'u albümine bağlı, ultrafiltre olmaz. Düzeltmezsen sonucu yarıya indirirsin.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">YD'da FeNa eşiği &lt; %2.5</div>
+          <div class="tuzak-body">İmmatür tübül. Term-prematür ayrımı önemli. Erişkin eşiği kullanma.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">Diüretik altında FeNa yorumlama</div>
+          <div class="tuzak-body">Refleks olarak FeUrea iste. Üre Henle'nin proksimalinde geri emilir, diüretikten etkilenmez.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">FHH tuzağı</div>
+          <div class="tuzak-body">HiperCa görünce FeCa iste. &lt;%1 ise PTH bakmadan önce aileyi sorgula. Yanlış paratiroidektomi buradan başlar.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">Spot oranlarda yaş eşiği</div>
+          <div class="tuzak-body">8 aylık bebekte Ca/Cre 0.7 normal; 8 yaşında patoloji. Yaşı görmeden yorum yapma.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">Eş zamanlılık şart</div>
+          <div class="tuzak-body">Sabah idrarı + 2 gün önceki serum Cre ile FE hesaplanmaz. Aynı pencerede örnek al.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">β2M asidik idrarda bozulur</div>
+          <div class="tuzak-body">İdrar pH'ı düşükse α1M veya RBP düşün. Yalancı negatif.</div>
+        </li>
+        <li class="tuzak">
+          <div class="tuzak-title">İdrar Mg yüksek ama serum normal</div>
+          <div class="tuzak-body">Birinin biri olmadan diğeri tek başına yanıltır. Eş zamanlı bak.</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Refleks Cümleler</div>
+        <span class="card-tag">Hangi Soru → Hangi Parametre</span>
+      </div>
+      <table class="ref-table">
+        <thead><tr><th>Soru</th><th>İste</th></tr></thead>
+        <tbody>
+          <tr><td>"Kaybediyor mu?"</td><td>FE</td></tr>
+          <tr><td>"Fosfat tutuyor mu?"</td><td>TRP / TmP/GFR</td></tr>
+          <tr><td>"Asidozu nereden?"</td><td>UAG</td></tr>
+          <tr><td>"Erken proksimal hasar?"</td><td>β2M / α1M</td></tr>
+          <tr><td>"AKI prerenal mi renal mi?"</td><td>FeNa (diüretik yok) / FeUrea (diüretik var)</td></tr>
+          <tr><td>"HiperCa, FHH olabilir mi?"</td><td>FeCa</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot">
+    Tübül · Cep · v0.1 · pediatri  ·  <a href="https://github.com/" target="_blank" rel="noopener">repo</a>
+  </div>
+
+</main>
+
+<script>
+/* ============================================================
+   TÜBÜL · CEP — vanilla JS klinik hesap modülleri
+   PDF Cep Kılavuzu'ndaki formüllerin canlı implementasyonu
+   ============================================================ */
+
+/* ---------- tabs ---------- */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+   1) FRAKSIYONEL ATILIM
+   ============================================================ */
+
+const ANALYTES = {
+  Na:    { label: 'Na',  unit: 'mEq/L', mul: 1, name: 'FeNa'   },
+  Urea:  { label: 'Üre', unit: 'mg/dL', mul: 1, name: 'FeUrea' },
+  K:     { label: 'K',   unit: 'mEq/L', mul: 1, name: 'FeK'    },
+  Mg:    { label: 'Mg',  unit: 'mg/dL', mul: 2, name: 'FeMg'   },  // 2× düzeltme
+  P:     { label: 'P',   unit: 'mg/dL', mul: 1, name: 'FeP'    },
+  Ca:    { label: 'Ca',  unit: 'mg/dL', mul: 1, name: 'FeCa'   },
+  UA:    { label: 'UA',  unit: 'mg/dL', mul: 1, name: 'FeUA'   },
+};
+
+let currentAnalyte = 'Na';
+
+document.querySelectorAll('#fe-seg .seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#fe-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentAnalyte = btn.dataset.analyte;
+    updateFELabels();
+    computeFE();
+  });
+});
+
+function updateFELabels() {
+  const a = ANALYTES[currentAnalyte];
+  document.getElementById('fe-x-name').textContent   = a.label;
+  document.getElementById('fe-x-name-2').textContent = a.label;
+  document.getElementById('fe-x-unit').textContent   = a.unit;
+  document.getElementById('fe-x-unit-2').textContent = a.unit;
+  document.getElementById('fe-out-name').textContent = a.label === 'Üre' ? 'Urea' : a.label;
+
+  // hint
+  const hints = {
+    Na: 'Serum ve idrar Na aynı birimde (mEq/L) olmalı. Birim sadeleşir, oran kalır.',
+    Urea: 'Diüretik altında FeNa yerine FeUrea kullan. Eşik <%35 prerenal, >%50 renal.',
+    K: 'HipoK bağlamında değerlendir. Asıl sorduğun: ekstrarenal mi renal kayıp mı?',
+    Mg: 'Önemli: Mg için 2× katsayı otomatik uygulanır (Mg\'nin ~%30\'u albümine bağlı, ultrafiltre olmaz).',
+    P: 'Fosfat için TmP/GFR daha bilgi verici — bu sekmeyi de aç.',
+    Ca: 'HiperCa varsa FeCa < %1 → FHH yönünden aile öyküsü sorgula.',
+    UA: 'Çocukta normal aralık %10–30. Düşükse tutulum, yüksekse Fankoni yönünde değerlendir.'
+  };
+  document.getElementById('fe-hint').innerHTML = hints[currentAnalyte];
+}
+
+function computeFE() {
+  const px  = parseFloat(document.getElementById('fe-px').value);
+  const ux  = parseFloat(document.getElementById('fe-ux').value);
+  const pcr = parseFloat(document.getElementById('fe-pcr').value);
+  const ucr = parseFloat(document.getElementById('fe-ucr').value);
+
+  if ([px, ux, pcr, ucr].some(v => !isFinite(v) || v <= 0)) {
+    document.getElementById('fe-result').style.display = 'none';
+    return;
+  }
+
+  // Genel formül: (U_X × P_Cre) / (P_X × U_Cre) × 100, Mg için 2× düzeltme
+  const a = ANALYTES[currentAnalyte];
+  const fe = a.mul * (ux * pcr) / (px * ucr) * 100;
+
+  document.getElementById('fe-result').style.display = 'block';
+  document.getElementById('fe-out').textContent = fe.toFixed(2);
+
+  // Yorum
+  const out = document.getElementById('fe-out');
+  const interp = document.getElementById('fe-interp');
+  const tag = document.getElementById('fe-interp-tag');
+  const txt = document.getElementById('fe-interp-text');
+
+  out.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  const I = interpretFE(currentAnalyte, fe);
+  tag.textContent = I.tag;
+  txt.innerHTML = I.text;
+  if (I.cls) {
+    out.classList.add(I.cls);
+    interp.classList.add(I.cls);
+  }
+}
+
+function interpretFE(analyte, fe) {
+  switch (analyte) {
+    case 'Na':
+      if (fe < 1)   return { tag: 'Prerenal paterni', cls: '', text: 'FeNa &lt; %1 → prerenal lehine. <strong>Yenidoğanda eşik &lt; %2.5</strong> kullan. Diüretik altındaysa bu yorum güvenilmez — FeUrea\'ya bak.' };
+      if (fe < 2)   return { tag: 'Gri zon', cls: 'warn', text: 'FeNa %1–2 arası net ayrım yapmaz. Klinik bağlam + FeUrea + idrar Na değerlendir.' };
+      return { tag: 'Renal paterni', cls: 'warn', text: 'FeNa &gt; %2 → intrinsik renal hasar (ATN) lehine. Tuzu tutamıyor. Diüretik altındaysa yorumlama, FeUrea kullan.' };
+
+    case 'Urea':
+      if (fe < 35)  return { tag: 'Prerenal paterni', cls: '', text: 'FeUrea &lt; %35 → prerenal. Diüretik altında bile geçerli — ana avantajı budur (üre proksimalde reabsorbe olur).' };
+      if (fe < 50)  return { tag: 'Gri zon', cls: 'warn', text: 'FeUrea %35–50 arası bağlama bağlı.' };
+      return { tag: 'Renal paterni', cls: 'warn', text: 'FeUrea &gt; %50 → intrinsik renal hasar lehine.' };
+
+    case 'K':
+      if (fe < 2.5) return { tag: 'Ekstrarenal kayıp', cls: '', text: 'HipoK bağlamında FeK &lt; %2.5 → GİS kaybı, deri, transselüler shift. Böbrek tutuyor.' };
+      if (fe < 6.5) return { tag: 'Belirsiz', cls: 'warn', text: 'FeK %2.5–6.5 arası kesin renal/ekstrarenal ayrımı yapmaz.' };
+      return { tag: 'Renal kayıp', cls: 'warn', text: 'FeK &gt; %6.5 → renal kayıp. Bartter, Gitelman, diüretik, mineralokortikoid fazlalığı, RTA tip 1/2 yönünde değerlendir.' };
+
+    case 'Mg':
+      if (fe < 2)   return { tag: 'Normal', cls: '', text: 'FeMg &lt; %2 → renal kayıp yok. Ekstrarenal Mg kaybı (ishal, PPI, beslenme).' };
+      if (fe < 4)   return { tag: 'Sınır', cls: 'warn', text: 'FeMg %2–4 arası sınırda. Klinikle birlikte yorumla.' };
+      return { tag: 'Renal Mg kaybı', cls: 'warn', text: 'FeMg &gt; %4 + hipoMg → renal kayıp. Cisplatin, kalsinörin inh., aminoglikozid, EAST/Gitelman/HSH yönünde düşün. (2× katsayı uygulandı.)' };
+
+    case 'P':
+      if (fe < 5)   return { tag: 'Düşük atılım', cls: 'info', text: 'FeP &lt; %5 → renal tutulum yüksek. Beslenme/intake düşük, vit D düşük, hipoPTH yönünde değerlendir.' };
+      if (fe <= 20) return { tag: 'Normal', cls: '', text: 'FeP %5–20 fizyolojik aralık.' };
+      return { tag: 'Renal fosfat kaybı', cls: 'warn', text: 'FeP &gt; %20 → fosfat kaybı. <strong>TmP/GFR</strong> ile doğrula. Fankoni, XLH (FGF23), HPT, onkojenik osteomalazi.' };
+
+    case 'Ca':
+      if (fe < 1)   return { tag: 'Çok düşük', cls: 'info', text: 'FeCa &lt; %1: HiperCa varsa <strong>FHH tuzağına dikkat</strong>. Aile öyküsü + CaSR mutasyon analizi düşün. Yanlış paratiroidektomiden kaç.' };
+      if (fe < 2)   return { tag: 'Normal', cls: '', text: 'FeCa &lt; %2 normal aralık. HiperCa konteksinde primer HPT/malignite lehine.' };
+      return { tag: 'Yüksek', cls: 'warn', text: 'FeCa &gt; %2: renal kayıp, lup diüretik, distal RTA, dent hastalığı, sarkoidoz yönünde değerlendir.' };
+
+    case 'UA':
+      if (fe < 5)   return { tag: 'Aşırı düşük', cls: 'warn', text: 'FeUA &lt; %5 → tutulum aşırı. Volüm açığı, LM Na-Phos kotransport bozuklukları yönünde değerlendir.' };
+      if (fe < 30)  return { tag: 'Pediatride normal', cls: '', text: 'FeUA %10–30 çocukta normal aralık (erişkin %5–10).' };
+      return { tag: 'Renal ürat kaybı', cls: 'warn', text: 'FeUA &gt; %30 → Fankoni, herediter renal hipouriseminin (URAT1/GLUT9 mutasyonları), SIADH ayırıcı tanısı.' };
+  }
+}
+
+['fe-px', 'fe-ux', 'fe-pcr', 'fe-ucr'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computeFE);
+});
+
+function resetFE() {
+  ['fe-px', 'fe-ux', 'fe-pcr', 'fe-ucr'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fe-result').style.display = 'none';
+}
+
+/* ============================================================
+   2) TRP & TmP/GFR
+   ============================================================ */
+
+function computePhos() {
+  const pp  = parseFloat(document.getElementById('ph-pp').value);
+  const up  = parseFloat(document.getElementById('ph-up').value);
+  const pcr = parseFloat(document.getElementById('ph-pcr').value);
+  const ucr = parseFloat(document.getElementById('ph-ucr').value);
+  const age = document.getElementById('ph-age').value;
+
+  if ([pp, up, pcr, ucr].some(v => !isFinite(v) || v <= 0)) {
+    document.getElementById('ph-result').style.display = 'none';
+    return;
+  }
+
+  const fep = (up * pcr) / (pp * ucr) * 100;     // %
+  const trp = 1 - fep / 100;                       // 0–1
+
+  // Bijvoet iki-formül yöntemi
+  let tmp;
+  if (trp > 0.86) {
+    tmp = trp * pp;
+  } else {
+    tmp = (0.3 * trp / (1 - 0.8 * trp)) * pp;
+  }
+
+  document.getElementById('ph-result').style.display = 'block';
+  document.getElementById('ph-fep').textContent = fep.toFixed(2);
+  document.getElementById('ph-trp').textContent = trp.toFixed(3);
+  document.getElementById('ph-tmp').textContent = tmp.toFixed(2);
+
+  // Yorum
+  const refs = {
+    bebek: { lo: 4.5, hi: 8.0,  label: 'Bebek' },
+    cocuk: { lo: 3.5, hi: 6.0,  label: 'Çocuk' },
+    erisk: { lo: 2.5, hi: 4.2,  label: 'Erişkin' },
+  };
+  const ref = refs[age];
+
+  const valEl = document.getElementById('ph-tmp');
+  const interp = document.getElementById('ph-interp');
+  const tag = document.getElementById('ph-interp-tag');
+  const txt = document.getElementById('ph-interp-text');
+
+  valEl.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  if (tmp < ref.lo) {
+    valEl.classList.add('warn');
+    interp.classList.add('warn');
+    tag.textContent = 'Fosfat kaybı';
+    txt.innerHTML = `TmP/GFR &lt; ${ref.lo} mg/dL (${ref.label} eşiği). <strong>Renal fosfat kaybı</strong> — TRP de düşükse (&lt; 0.85) destekler. Fankoni, XLH (FGF23), HPT, onkojenik osteomalazi yönünde değerlendir.`;
+  } else if (tmp > ref.hi) {
+    valEl.classList.add('warn');
+    interp.classList.add('info');
+    tag.textContent = 'Yüksek tutulum';
+    txt.innerHTML = `TmP/GFR &gt; ${ref.hi} mg/dL (${ref.label} eşiği). <strong>Aşırı fosfat tutulumu</strong>. HipoPTH, vit D fazlalığı, tümöral kalsinozis yönünde değerlendir.`;
+  } else {
+    tag.textContent = 'Normal aralık';
+    txt.innerHTML = `TmP/GFR ${ref.lo}–${ref.hi} mg/dL ${ref.label} aralığında. TRP normal sınırı &gt; %85. ${trp < 0.85 ? '<br><strong>TRP düşük (' + (trp*100).toFixed(1) + '%)</strong> — TmP normal görünse de erken fosfat kaybı dışlanmamış.' : ''}`;
+  }
+}
+
+['ph-pp', 'ph-up', 'ph-pcr', 'ph-ucr', 'ph-age'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computePhos);
+  document.getElementById(id).addEventListener('change', computePhos);
+});
+
+function resetPhos() {
+  ['ph-pp', 'ph-up', 'ph-pcr', 'ph-ucr'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ph-result').style.display = 'none';
+}
+
+/* ============================================================
+   3) SCHWARTZ eGFR
+   ============================================================ */
+
+function computeGFR() {
+  const h  = parseFloat(document.getElementById('gfr-h').value);
+  const cr = parseFloat(document.getElementById('gfr-cr').value);
+
+  if (!isFinite(h) || !isFinite(cr) || h <= 0 || cr <= 0) {
+    document.getElementById('gfr-result').style.display = 'none';
+    return;
+  }
+
+  const egfr = 0.413 * h / cr;
+
+  document.getElementById('gfr-result').style.display = 'block';
+  const out = document.getElementById('gfr-out');
+  out.textContent = egfr.toFixed(1);
+
+  const interp = document.getElementById('gfr-interp');
+  const tag = document.getElementById('gfr-interp-tag');
+  const txt = document.getElementById('gfr-interp-text');
+
+  out.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  // KDIGO evreleme
+  let stage, note;
+  if (egfr >= 90)       { stage = 'G1 (normal/yüksek)';     note = '';            }
+  else if (egfr >= 60)  { stage = 'G2 (hafif düşük)';        note = '';            }
+  else if (egfr >= 45)  { stage = 'G3a (hafif–orta)';        note = 'warn';        }
+  else if (egfr >= 30)  { stage = 'G3b (orta–ileri)';        note = 'warn';        }
+  else if (egfr >= 15)  { stage = 'G4 (ileri)';              note = 'crit';        }
+  else                  { stage = 'G5 (yetmezlik)';          note = 'crit';        }
+
+  tag.textContent = stage;
+  if (note) {
+    out.classList.add(note);
+    interp.classList.add(note);
+  }
+
+  let warn = '';
+  if (h < 50)  warn = '<br><strong>Uyarı:</strong> &lt;1 yaş / yenidoğan bedside Schwartz ile yorumlanmaz. Bu yaş grubunda inulin/iyohexol klirensi veya yaş-spesifik formüller kullan.';
+
+  txt.innerHTML = `KDIGO ${stage}.${warn}`;
+}
+
+['gfr-h', 'gfr-cr'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computeGFR);
+});
+
+function resetGFR() {
+  ['gfr-h', 'gfr-cr'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('gfr-result').style.display = 'none';
+}
+
+/* ============================================================
+   4) UAG — İdrar Anyon Açığı
+   ============================================================ */
+
+function computeUAG() {
+  const na = parseFloat(document.getElementById('uag-na').value);
+  const k  = parseFloat(document.getElementById('uag-k').value);
+  const cl = parseFloat(document.getElementById('uag-cl').value);
+
+  if ([na, k, cl].some(v => !isFinite(v))) {
+    document.getElementById('uag-result').style.display = 'none';
+    return;
+  }
+
+  const uag = (na + k) - cl;
+
+  document.getElementById('uag-result').style.display = 'block';
+  const out = document.getElementById('uag-out');
+  out.textContent = uag.toFixed(1);
+
+  const interp = document.getElementById('uag-interp');
+  const tag = document.getElementById('uag-interp-tag');
+  const txt = document.getElementById('uag-interp-text');
+
+  out.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  if (uag < -10) {
+    tag.textContent = 'Negatif — NH₄⁺ atılımı iyi';
+    txt.innerHTML = 'Belirgin negatif UAG → böbrek asit atılımı yapıyor. Non-AG asidoz varsa <strong>GİS bikarbonat kaybı (ishal)</strong> lehine.';
+  } else if (uag < 0) {
+    tag.textContent = 'Hafif negatif';
+    txt.innerHTML = 'Hafif negatif. NH₄⁺ atılımı korunuyor. Klinik bağlam (ishal, ilaç) gözden geçir.';
+  } else if (uag < 10) {
+    out.classList.add('warn');
+    interp.classList.add('warn');
+    tag.textContent = 'Sınır pozitif';
+    txt.innerHTML = 'Sınır pozitif. Non-AG asidoz varsa <strong>distal RTA</strong> şüphesi. İdrar pH, K, sitrat ile birlikte değerlendir.';
+  } else {
+    out.classList.add('warn');
+    interp.classList.add('warn');
+    tag.textContent = 'Pozitif — Distal RTA şüphesi';
+    txt.innerHTML = 'Pozitif UAG + non-AG asidoz → <strong>distal RTA (tip 1 veya tip 4)</strong>. İdrar pH &gt; 5.5 (tip 1) ya da hiperK + asidoz (tip 4). U_Na &lt; 25 ise yorum zayıflar — volüm aç.';
+  }
+}
+
+['uag-na', 'uag-k', 'uag-cl'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computeUAG);
+});
+
+function resetUAG() {
+  ['uag-na', 'uag-k', 'uag-cl'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('uag-result').style.display = 'none';
+}
+
+/* ============================================================
+   5) TTKG
+   ============================================================ */
+
+function computeTTKG() {
+  const uk    = parseFloat(document.getElementById('ttkg-uk').value);
+  const pk    = parseFloat(document.getElementById('ttkg-pk').value);
+  const uosm  = parseFloat(document.getElementById('ttkg-uosm').value);
+  const posm  = parseFloat(document.getElementById('ttkg-posm').value);
+
+  if ([uk, pk, uosm, posm].some(v => !isFinite(v) || v <= 0)) {
+    document.getElementById('ttkg-result').style.display = 'none';
+    return;
+  }
+
+  const ttkg = (uk * posm) / (uosm * pk);
+
+  document.getElementById('ttkg-result').style.display = 'block';
+  const out = document.getElementById('ttkg-out');
+  out.textContent = ttkg.toFixed(2);
+
+  const interp = document.getElementById('ttkg-interp');
+  const tag = document.getElementById('ttkg-interp-tag');
+  const txt = document.getElementById('ttkg-interp-text');
+
+  out.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  // geçerlilik
+  let validityWarn = '';
+  if (uosm < posm) validityWarn += 'U<sub>osm</sub> &lt; P<sub>osm</sub> → geçerli değil. ';
+
+  if (ttkg < 3) {
+    tag.textContent = 'Düşük';
+    txt.innerHTML = validityWarn + 'HipoK bağlamında <strong>renal koruma uygun</strong>. HiperK bağlamında ise <strong>hipoaldosteronizm/tip 4 RTA</strong> şüphesi (beklenen &gt; 7).';
+  } else if (ttkg < 7) {
+    interp.classList.add('warn');
+    tag.textContent = 'Orta';
+    txt.innerHTML = validityWarn + 'Yorum klinik bağlama bağlı. HiperK\'da yetersiz atılım, hipoK\'da renal kayıp olası.';
+  } else {
+    interp.classList.add('warn');
+    tag.textContent = 'Yüksek';
+    txt.innerHTML = validityWarn + 'HipoK bağlamında <strong>renal K kaybı</strong> (hiperaldosteronizm, Bartter, Gitelman). HiperK\'da yeterli atılım.';
+  }
+}
+
+['ttkg-uk', 'ttkg-pk', 'ttkg-uosm', 'ttkg-posm'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computeTTKG);
+});
+
+function resetTTKG() {
+  ['ttkg-uk', 'ttkg-pk', 'ttkg-uosm', 'ttkg-posm'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ttkg-result').style.display = 'none';
+}
+
+/* ============================================================
+   6) SPOT İDRAR ORANI YORUMCUSU
+   ============================================================ */
+
+// referans tablosu (PDF Cep Kılavuzu — bölüm 3)
+const SPOT_REFS = {
+  prot: {
+    unit: 'mg/mg',
+    name: 'Protein/Cre',
+    thresholds: {
+      0:  { normal: 0.5,  nephrotic: 2.0, ageLabel: '<6 ay' },
+      6:  { normal: 0.5,  nephrotic: 2.0, ageLabel: '6–12 ay' },
+      12: { normal: 0.2,  nephrotic: 2.0, ageLabel: '1–3 yaş' },
+      36: { normal: 0.2,  nephrotic: 2.0, ageLabel: '3–5 yaş' },
+      60: { normal: 0.2,  nephrotic: 2.0, ageLabel: '5–7 yaş' },
+      84: { normal: 0.2,  nephrotic: 2.0, ageLabel: '>7 yaş' },
+    }
+  },
+  alb: {
+    unit: 'mg/g',
+    name: 'Albümin/Cre',
+    thresholds: {
+      0:  { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+      6:  { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+      12: { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+      36: { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+      60: { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+      84: { normal: 30, micro: 300, ageLabel: 'Tüm yaşlar' },
+    }
+  },
+  ca: {
+    unit: 'mg/mg',
+    name: 'Ca/Cre',
+    thresholds: {
+      0:  { normal: 0.8,  ageLabel: '<6 ay' },
+      6:  { normal: 0.6,  ageLabel: '6–12 ay' },
+      12: { normal: 0.5,  ageLabel: '1–3 yaş' },
+      36: { normal: 0.4,  ageLabel: '3–5 yaş' },
+      60: { normal: 0.3,  ageLabel: '5–7 yaş' },
+      84: { normal: 0.21, ageLabel: '>7 yaş' },
+    }
+  },
+  ua: {
+    unit: 'mg/mg',
+    name: 'UA/Cre',
+    thresholds: {
+      0:  { normal: null, ageLabel: '<2 yaş (fizyolojik yüksek)' },
+      6:  { normal: null, ageLabel: '<2 yaş (fizyolojik yüksek)' },
+      12: { normal: null, ageLabel: '<2 yaş (fizyolojik yüksek)' },
+      36: { normal: 0.56, ageLabel: '>2 yaş' },
+      60: { normal: 0.56, ageLabel: '>2 yaş' },
+      84: { normal: 0.56, ageLabel: '>2 yaş' },
+    }
+  },
+  mg: {
+    unit: 'mg/mg',
+    name: 'Mg/Cre',
+    thresholds: {
+      0:  { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+      6:  { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+      12: { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+      36: { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+      60: { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+      84: { normal: 0.22, ageLabel: 'Erişkin referansı (pediatride klinikle birlikte)' },
+    }
+  },
+};
+
+function computeSpot() {
+  const type = document.getElementById('spot-type').value;
+  const age  = parseInt(document.getElementById('spot-age').value);
+  const val  = parseFloat(document.getElementById('spot-val').value);
+
+  if (!isFinite(val)) {
+    document.getElementById('spot-result').style.display = 'none';
+    return;
+  }
+
+  const ref = SPOT_REFS[type];
+  const t   = ref.thresholds[age];
+
+  document.getElementById('spot-result').style.display = 'block';
+
+  const out = document.getElementById('spot-out');
+  const refEl = document.getElementById('spot-ref');
+  const interp = document.getElementById('spot-interp');
+  const tag = document.getElementById('spot-interp-tag');
+  const txt = document.getElementById('spot-interp-text');
+
+  out.classList.remove('warn', 'crit');
+  interp.classList.remove('warn', 'crit', 'info');
+
+  // bebekte UA özel durum
+  if (type === 'ua' && t.normal === null) {
+    refEl.textContent = '—';
+    out.textContent = 'Fizyolojik';
+    tag.textContent = 'Bebekte yüksek normal';
+    interp.classList.add('info');
+    txt.innerHTML = '&lt;2 yaşta UA/Cre fizyolojik olarak yüksektir. Eşik yorumu uygulanmaz.';
+    return;
+  }
+
+  // protein özel: 3 basamak
+  if (type === 'prot') {
+    refEl.textContent = `<${t.normal} (${ref.unit})`;
+    if (val < t.normal) {
+      out.textContent = 'Normal';
+      tag.textContent = `Normal · ${t.ageLabel}`;
+      txt.innerHTML = `${ref.name} &lt; ${t.normal} normal sınırda.`;
+    } else if (val < t.nephrotic) {
+      out.classList.add('warn');
+      interp.classList.add('warn');
+      out.textContent = 'Patolojik';
+      tag.textContent = `Subnefrotik · ${t.ageLabel}`;
+      txt.innerHTML = `${ref.name} = ${val} → patolojik proteinüri, nefrotik altı. Etiyoloji için idrar elektroforezi (glomerüler/tübüler) ve 24-saat protein iste.`;
+    } else {
+      out.classList.add('crit');
+      interp.classList.add('crit');
+      out.textContent = 'Nefrotik';
+      tag.textContent = `Nefrotik düzey · ${t.ageLabel}`;
+      txt.innerHTML = `${ref.name} ≥ ${t.nephrotic} → <strong>nefrotik düzeyde proteinüri</strong>. Albümin, lipidler, ödem değerlendir. Renal biyopsi/etiyoloji çalışması.`;
+    }
+    return;
+  }
+
+  // albümin: 3 basamak (mikro/makro)
+  if (type === 'alb') {
+    refEl.textContent = `<30 normal · 30–300 mikro · >300 makro`;
+    if (val < 30) {
+      out.textContent = 'Normal';
+      tag.textContent = 'Normal';
+      txt.innerHTML = 'Albüminüri normal sınırda.';
+    } else if (val < 300) {
+      out.classList.add('warn');
+      interp.classList.add('warn');
+      out.textContent = 'Mikro';
+      tag.textContent = 'Mikroalbüminüri';
+      txt.innerHTML = '30–300 mg/g → <strong>mikroalbüminüri</strong>. Erken glomerüler hasar göstergesi. Diyabet, hipertansiyon, post-transplant izlem.';
+    } else {
+      out.classList.add('crit');
+      interp.classList.add('crit');
+      out.textContent = 'Makro';
+      tag.textContent = 'Makroalbüminüri';
+      txt.innerHTML = '&gt;300 mg/g → <strong>makroalbüminüri</strong>. Belirgin glomerüler hasar. Etiyoloji ve yapısal değerlendirme.';
+    }
+    return;
+  }
+
+  // Ca, Mg: tek eşik
+  refEl.textContent = `<${t.normal} (${ref.unit})`;
+  if (val < t.normal) {
+    out.textContent = 'Normal';
+    tag.textContent = `Normal · ${t.ageLabel}`;
+    txt.innerHTML = `${ref.name} &lt; ${t.normal} (${t.ageLabel}) normal sınırda.`;
+  } else {
+    out.classList.add('warn');
+    interp.classList.add('warn');
+    out.textContent = type === 'ca' ? 'Hiperkalsiüri' : 'Yüksek';
+    tag.textContent = `Patolojik · ${t.ageLabel}`;
+    if (type === 'ca') {
+      txt.innerHTML = `Ca/Cre = ${val} (${t.ageLabel} eşik ${t.normal}) → <strong>hiperkalsiüri</strong>. İdiyopatik / distal RTA / dent / kalsinörin inh. / vit D fazlalığı / lup diüretik ayırıcı tanısı. 24-saat Ca ile doğrula.`;
+    } else if (type === 'mg') {
+      txt.innerHTML = `Mg/Cre = ${val} → renal Mg kaybı yönünde değerlendir. FEMg ile birlikte yorumla.`;
+    } else if (type === 'ua') {
+      txt.innerHTML = `UA/Cre = ${val} (${t.ageLabel} eşik ${t.normal}) → <strong>hiperürikozüri</strong>. Taş, lenfoma, Fankoni, herediter ürat bozuklukları ayırıcı tanı.`;
+    }
+  }
+}
+
+['spot-type', 'spot-age', 'spot-val'].forEach(id => {
+  document.getElementById(id).addEventListener('input', computeSpot);
+  document.getElementById(id).addEventListener('change', computeSpot);
+});
+
+function resetSpot() {
+  document.getElementById('spot-val').value = '';
+  document.getElementById('spot-result').style.display = 'none';
+}
+
+/* ---------- init ---------- */
+updateFELabels();
+</script>
+
+</body>
+</html>
